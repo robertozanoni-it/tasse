@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Reminder Pro (UK & IT)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .deadline-past { border-left: 4px solid #ef4444; }
+        .deadline-soon { border-left: 4px solid #f59e0b; }
+        .deadline-ok { border-left: 4px solid #10b981; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-indigo-900 text-white p-6 shadow-lg">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i class="fas fa-file-invoice-dollar"></i> Tax Reminder Pro
+                </h1>
+                <p class="text-indigo-200 text-sm">Gestione Fiscale UK & Italia</p>
+            </div>
+            <div id="current-date" class="text-right hidden md:block">
+                <!-- Data inserita da JS -->
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8">
+        
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl card-shadow border-t-4 border-blue-500">
+                <h3 class="text-gray-500 text-sm font-semibold uppercase">Prossima Scadenza UK</h3>
+                <p id="next-uk" class="text-2xl font-bold text-slate-800">31 Gennaio</p>
+                <p class="text-xs text-blue-600 mt-1">Self Assessment Deadline</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl card-shadow border-t-4 border-green-500">
+                <h3 class="text-gray-500 text-sm font-semibold uppercase">Prossima Scadenza IT</h3>
+                <p id="next-it" class="text-2xl font-bold text-slate-800">16 Giugno</p>
+                <p class="text-xs text-green-600 mt-1">Acconto IMU / IRPEF</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl card-shadow border-t-4 border-amber-500">
+                <h3 class="text-gray-500 text-sm font-semibold uppercase">Status VAT/IVA</h3>
+                <p class="text-2xl font-bold text-slate-800">Trimestrale</p>
+                <p class="text-xs text-amber-600 mt-1">Controlla scadenze MTD</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- UK SECTION -->
+            <section>
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/a/ae/Flag_of_the_United_Kingdom.svg" class="w-8 h-5 shadow-sm" alt="UK Flag">
+                    <h2 class="text-xl font-bold text-slate-800">Regno Unito (HMRC)</h2>
+                </div>
+                
+                <div class="space-y-4" id="uk-deadlines">
+                    <!-- Dinamico -->
+                </div>
+            </section>
+
+            <!-- ITALY SECTION -->
+            <section>
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/0/03/Flag_of_Italy.svg" class="w-8 h-5 shadow-sm" alt="Italy Flag">
+                    <h2 class="text-xl font-bold text-slate-800">Italia (AdE)</h2>
+                </div>
+                
+                <div class="space-y-4" id="it-deadlines">
+                    <!-- Dinamico -->
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Accantonamento Calcolatore -->
+        <section class="mt-12 bg-white p-8 rounded-2xl card-shadow border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                <i class="fas fa-calculator text-indigo-600"></i> Calcolatore Accantonamento Tasse
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-2">Entrate Lorde Mensili (Stima)</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2 text-slate-400">€/£</span>
+                        <input type="number" id="income-input" placeholder="5000" class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-slate-600 mb-2">Percentuale da Accantonare (%)</label>
+                        <input type="range" id="tax-percent" min="15" max="50" value="30" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                        <div class="flex justify-between text-xs text-slate-500 mt-1">
+                            <span>15%</span>
+                            <span id="percent-label" class="font-bold text-indigo-600 text-sm">30%</span>
+                            <span>50%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-indigo-50 p-6 rounded-xl flex flex-col justify-center items-center">
+                    <p class="text-slate-600 text-sm">Somma da mettere da parte ogni mese:</p>
+                    <p id="savings-result" class="text-4xl font-black text-indigo-700 mt-2">0.00</p>
+                    <p class="text-[10px] text-slate-400 mt-4 uppercase tracking-wider">Considera IRPEF/Income Tax + Social Security/INPS</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Area Note -->
+        <section class="mt-8">
+            <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-sticky-note text-amber-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-amber-700 font-bold">Nota per il Web Designer/SEO:</p>
+                        <p class="text-sm text-amber-600 mt-1">Non dimenticare di fatturare i servizi SEO separatamente per gestire meglio il cash flow in vista del 31 Gennaio (UK) e Giugno/Novembre (IT).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-10 text-slate-400 text-sm">
+        Tax Reminder Pro - Realizzato per gestione Freelance Transazionale
+    </footer>
+
+    <script>
+        // Data scadenze UK
+        const ukDeadlines = [
+            { id: 'uk1', title: 'Self Assessment Online Deadline', date: '2025-01-31', desc: 'Pagamento tasse e invio dichiarazione.' },
+            { id: 'uk2', title: 'Payment on Account (Second)', date: '2025-07-31', desc: 'Secondo acconto tasse per il Self Assessment.' },
+            { id: 'uk3', title: 'End of Tax Year', date: '2025-04-05', desc: 'Chiusura anno fiscale UK.' },
+            { id: 'uk4', title: 'Paper Return Deadline', date: '2024-10-31', desc: 'Scadenza per invio cartaceo (obsoleto per te).' }
+        ];
+
+        // Data scadenze IT
+        const itDeadlines = [
+            { id: 'it1', title: 'Acconto IRPEF e IRAP', date: '2024-06-30', desc: 'Saldo anno precedente e primo acconto.' },
+            { id: 'it2', title: 'Acconto IMU', date: '2024-06-16', desc: 'Versamento della prima rata IMU.' },
+            { id: 'it3', title: 'Secondo Acconto IRPEF', date: '2024-11-30', desc: 'Versamento del secondo o unico acconto.' },
+            { id: 'it4', title: 'Saldo IMU', date: '2024-12-16', desc: 'Versamento del saldo IMU.' }
+        ];
+
+        function renderDeadlines() {
+            const ukContainer = document.getElementById('uk-deadlines');
+            const itContainer = document.getElementById('it-deadlines');
+
+            ukContainer.innerHTML = ukDeadlines.map(d => createDeadlineCard(d, 'uk')).join('');
+            itContainer.innerHTML = itDeadlines.map(d => createDeadlineCard(d, 'it')).join('');
+        }
+
+        function createDeadlineCard(data, type) {
+            const dateObj = new Date(data.date);
+            const today = new Date();
+            let statusClass = 'deadline-ok';
+            
+            if (dateObj < today) {
+                statusClass = 'deadline-past';
+            } else if ((dateObj - today) / (1000 * 60 * 60 * 24) < 30) {
+                statusClass = 'deadline-soon';
+            }
+
+            return `
+                <div class="bg-white p-4 rounded-lg card-shadow flex justify-between items-center ${statusClass}">
+                    <div>
+                        <h4 class="font-bold text-slate-800">${data.title}</h4>
+                        <p class="text-xs text-slate-500">${data.desc}</p>
+                        <p class="text-sm font-semibold mt-1 text-indigo-600">${dateObj.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" class="w-5 h-5 accent-green-500 cursor-pointer">
+                    </div>
+                </div>
+            `;
+        }
+
+        // Calcolatore Logica
+        const incomeInput = document.getElementById('income-input');
+        const taxPercent = document.getElementById('tax-percent');
+        const percentLabel = document.getElementById('percent-label');
+        const savingsResult = document.getElementById('savings-result');
+
+        function updateCalculator() {
+            const income = parseFloat(incomeInput.value) || 0;
+            const percent = parseInt(taxPercent.value);
+            percentLabel.innerText = percent + '%';
+            const total = (income * percent) / 100;
+            savingsResult.innerText = total.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' }).replace('€', '€/£ ');
+        }
+
+        incomeInput.addEventListener('input', updateCalculator);
+        taxPercent.addEventListener('input', updateCalculator);
+
+        // Init
+        window.onload = () => {
+            renderDeadlines();
+            
+            const now = new Date();
+            document.getElementById('current-date').innerHTML = `
+                <p class="text-lg font-semibold">${now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                <p class="text-xs opacity-75 italic text-indigo-100">Buon lavoro per i tuoi progetti SEO & Web!</p>
+            `;
+        };
+    </script>
+</body>
+</html>
