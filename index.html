@@ -118,12 +118,16 @@
         <div>
            <h3 class="font-bold text-slate-700 mb-3">Calcolo IMU - Comune di Bergamo</h3>
 
-<label class="block text-sm text-slate-600 mb-1">Rendita catastale da visura</label>
+<label class="block text-sm text-slate-600 mb-1">Immobile</label>
+<select id="property-select" class="w-full mb-3 px-4 py-2 border rounded-lg">
+    <option value="">Seleziona immobile</option>
+    <option value="via-calepio">Via Calepio - Rendita € 2.281,03</option>
+</select><label class="block text-sm text-slate-600 mb-1">Rendita catastale da visura</label>
 <input type="number" id="catastal-income" placeholder="Es. 721.75" step="0.01" class="w-full mb-3 px-4 py-2 border rounded-lg">
 
 <label class="block text-sm text-slate-600 mb-1">Categoria catastale</label>
 <select id="catastal-category" class="w-full mb-3 px-4 py-2 border rounded-lg">
-    <option value="160">Abitazioni A, escluso A/10 - coefficiente 160</option>
+    <option value="160">Abitazioni A escluso A/10 + C/2, C/6, C/7 - coefficiente 160</option>
     <option value="140">B, C/3, C/4, C/5 - coefficiente 140</option>
     <option value="80">A/10, D/5 - coefficiente 80</option>
     <option value="65">Gruppo D, escluso D/5 - coefficiente 65</option>
@@ -150,11 +154,14 @@
 
 
             <div class="bg-indigo-50 p-6 rounded-xl mt-6">
-                <p class="text-slate-600 text-sm">Totale redditi mensili IRPEF:</p>
+               <p class="text-slate-600 text-sm">Totale redditi annui IRPEF:</p>
                 <p id="total-income-result" class="text-2xl font-black text-indigo-700 mb-4">€ 0,00</p>
 
-                <p class="text-slate-600 text-sm">Accantonamento IRPEF mensile:</p>
-                <p id="irpef-result" class="text-3xl font-black text-indigo-700 mb-4">€ 0,00</p>
+                <p class="text-slate-600 text-sm">Accantonamento IRPEF annuo stimato:</p>
+<p id="irpef-result" class="text-3xl font-black text-indigo-700 mb-4">€ 0,00</p>
+
+<p class="text-slate-600 text-sm">Accantonamento IRPEF mensile consigliato:</p>
+<p id="irpef-monthly-result" class="text-2xl font-black text-indigo-700 mb-4">€ 0,00</p>
 
                <p class="text-slate-600 text-sm">IMU annua stimata:</p>
 <p id="imu-result" class="text-3xl font-black text-green-700 mb-4">€ 0,00</p>
@@ -339,7 +346,8 @@ if (nextItDeadline) {
         const irpefPercent = document.getElementById('irpef-percent');
         const irpefPercentLabel = document.getElementById('irpef-percent-label');
 
-    const catastalIncome = document.getElementById('catastal-income');
+    const propertySelect = document.getElementById('property-select');
+const catastalIncome = document.getElementById('catastal-income');
 const catastalCategory = document.getElementById('catastal-category');
 const imuRate = document.getElementById('imu-rate');
 const ownershipShare = document.getElementById('ownership-share');
@@ -347,6 +355,7 @@ const ownershipMonths = document.getElementById('ownership-months');
 
 const totalIncomeResult = document.getElementById('total-income-result');
 const irpefResult = document.getElementById('irpef-result');
+const irpefMonthlyResult = document.getElementById('irpef-monthly-result');
 const imuResult = document.getElementById('imu-result');
 const imuFirstInstallmentResult = document.getElementById('imu-first-installment-result');
 const imuSecondInstallmentResult = document.getElementById('imu-second-installment-result');
@@ -354,6 +363,20 @@ const imuTaxableBaseResult = document.getElementById('imu-taxable-base-result');
 
 function euro(value) {
     return value.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+}
+
+function applyPropertyPreset() {
+    const selectedProperty = propertySelect.value;
+
+    if (selectedProperty === 'via-calepio') {
+        catastalIncome.value = 2281.03;
+        catastalCategory.value = 160;
+        imuRate.value = 1.06;
+        ownershipShare.value = 100;
+        ownershipMonths.value = 12;
+    }
+
+    updateTaxCalculator();
 }
 
 function updateTaxCalculator() {
@@ -366,6 +389,7 @@ function updateTaxCalculator() {
 
     const percent = parseInt(irpefPercent.value);
     const irpefSaving = (totalIncome * percent) / 100;
+const irpefMonthlySaving = irpefSaving / 12;
 
 const renditaCatastale = parseFloat(catastalIncome.value) || 0;
 const coefficienteCatastale = parseFloat(catastalCategory.value) || 160;
@@ -392,6 +416,7 @@ if (!isImuExempt) {
     irpefPercentLabel.innerText = percent + '%';
     totalIncomeResult.innerText = euro(totalIncome);
     irpefResult.innerText = euro(irpefSaving);
+irpefMonthlyResult.innerText = euro(irpefMonthlySaving);
         const imuFirstInstallment = imuAnnual / 2;
     const imuSecondInstallment = imuAnnual / 2;
 
@@ -414,6 +439,8 @@ if (!isImuExempt) {
     ownershipShare,
     ownershipMonths
 ].forEach(el => el.addEventListener('input', updateTaxCalculator));
+
+propertySelect.addEventListener('change', applyPropertyPreset);
 
         // Init
         window.onload = () => {
