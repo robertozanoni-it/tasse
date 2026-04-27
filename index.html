@@ -39,12 +39,12 @@
             <div class="bg-white p-6 rounded-xl card-shadow border-t-4 border-blue-500">
                 <h3 class="text-gray-500 text-sm font-semibold uppercase">Prossima Scadenza UK</h3>
                 <p id="next-uk" class="text-2xl font-bold text-slate-800">31 Gennaio</p>
-                <p class="text-xs text-blue-600 mt-1">Self Assessment Deadline</p>
+<p id="next-uk-title" class="text-xs text-blue-600 mt-1">Self Assessment Deadline</p>
             </div>
             <div class="bg-white p-6 rounded-xl card-shadow border-t-4 border-green-500">
                 <h3 class="text-gray-500 text-sm font-semibold uppercase">Prossima Scadenza IT</h3>
                 <p id="next-it" class="text-2xl font-bold text-slate-800">16 Giugno</p>
-                <p class="text-xs text-green-600 mt-1">Acconto IMU / IRPEF</p>
+<p id="next-it-title" class="text-xs text-green-600 mt-1">Acconto IMU / IRPEF</p>
             </div>
             <div class="bg-white p-6 rounded-xl card-shadow border-t-4 border-amber-500">
                 <h3 class="text-gray-500 text-sm font-semibold uppercase">Status VAT/IVA</h3>
@@ -81,35 +81,107 @@
 
         </div>
 
-        <!-- Accantonamento Calcolatore -->
-        <section class="mt-12 bg-white p-8 rounded-2xl card-shadow border border-slate-200">
-            <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                <i class="fas fa-calculator text-indigo-600"></i> Calcolatore Accantonamento Tasse
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                    <label class="block text-sm font-medium text-slate-600 mb-2">Entrate Lorde Mensili (Stima)</label>
-                    <div class="relative">
-                        <span class="absolute left-3 top-2 text-slate-400">€/£</span>
-                        <input type="number" id="income-input" placeholder="5000" class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-                    </div>
-                    <div class="mt-4">
-                        <label class="block text-sm font-medium text-slate-600 mb-2">Percentuale da Accantonare (%)</label>
-                        <input type="range" id="tax-percent" min="15" max="50" value="30" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
-                        <div class="flex justify-between text-xs text-slate-500 mt-1">
-                            <span>15%</span>
-                            <span id="percent-label" class="font-bold text-indigo-600 text-sm">30%</span>
-                            <span>50%</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-indigo-50 p-6 rounded-xl flex flex-col justify-center items-center">
-                    <p class="text-slate-600 text-sm">Somma da mettere da parte ogni mese:</p>
-                    <p id="savings-result" class="text-4xl font-black text-indigo-700 mt-2">0.00</p>
-                    <p class="text-[10px] text-slate-400 mt-4 uppercase tracking-wider">Considera IRPEF/Income Tax + Social Security/INPS</p>
-                </div>
+<!-- Accantonamento Calcolatore -->
+<section class="mt-12 bg-white p-8 rounded-2xl card-shadow border border-slate-200">
+    <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+        <i class="fas fa-calculator text-indigo-600"></i> Calcolatore IRPEF e IMU
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+            <h3 class="font-bold text-slate-700 mb-3">Entrate rilevanti per IRPEF</h3>
+
+            <label class="block text-sm text-slate-600 mb-1">Ricavi da lavoro autonomo / freelance</label>
+            <input type="number" id="freelance-income" placeholder="3000" class="w-full mb-3 px-4 py-2 border rounded-lg">
+
+            <label class="block text-sm text-slate-600 mb-1">Redditi da impresa / attività commerciale</label>
+            <input type="number" id="business-income" placeholder="1000" class="w-full mb-3 px-4 py-2 border rounded-lg">
+
+            <label class="block text-sm text-slate-600 mb-1">Redditi da lavoro dipendente / pensione</label>
+            <input type="number" id="employee-income" placeholder="0" class="w-full mb-3 px-4 py-2 border rounded-lg">
+
+            <label class="block text-sm text-slate-600 mb-1">Affitti percepiti / redditi da fabbricati</label>
+            <input type="number" id="rental-income" placeholder="0" class="w-full mb-3 px-4 py-2 border rounded-lg">
+
+            <label class="block text-sm text-slate-600 mb-1">Altri redditi: terreni, capitali, diversi</label>
+            <input type="number" id="other-income" placeholder="0" class="w-full mb-3 px-4 py-2 border rounded-lg">
+
+            <label class="block text-sm font-medium text-slate-600 mb-2">Percentuale IRPEF stimata da accantonare (%)</label>
+            <input type="range" id="irpef-percent" min="15" max="50" value="30" class="w-full accent-indigo-600">
+            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                <span>15%</span>
+                <span id="irpef-percent-label" class="font-bold text-indigo-600 text-sm">30%</span>
+                <span>50%</span>
             </div>
-        </section>
+        </div>
+
+        <div>
+           <h3 class="font-bold text-slate-700 mb-3">Calcolo IMU - Comune di Bergamo</h3>
+
+<label class="block text-sm text-slate-600 mb-1">Rendita catastale da visura</label>
+<input type="number" id="catastal-income" placeholder="Es. 721.75" step="0.01" class="w-full mb-3 px-4 py-2 border rounded-lg">
+
+<label class="block text-sm text-slate-600 mb-1">Categoria catastale</label>
+<select id="catastal-category" class="w-full mb-3 px-4 py-2 border rounded-lg">
+    <option value="160">Abitazioni A, escluso A/10 - coefficiente 160</option>
+    <option value="140">B, C/3, C/4, C/5 - coefficiente 140</option>
+    <option value="80">A/10, D/5 - coefficiente 80</option>
+    <option value="65">Gruppo D, escluso D/5 - coefficiente 65</option>
+    <option value="55">C/1 negozi e botteghe - coefficiente 55</option>
+</select>
+
+<label class="block text-sm text-slate-600 mb-1">Tipologia immobile / aliquota Bergamo</label>
+<select id="imu-rate" class="w-full mb-3 px-4 py-2 border rounded-lg">
+    <option value="0" data-exempt="true">Abitazione principale ordinaria A/2-A/7 - Esente IMU</option>
+    <option value="1.06">Altri fabbricati / seconda casa - 1,06%</option>
+    <option value="1.06">Aree fabbricabili - 1,06%</option>
+    <option value="1.06">Fabbricati gruppo D, escluso D/10 - 1,06%</option>
+    <option value="0.76">Terreni agricoli - 0,76%</option>
+    <option value="0.60">Abitazione locata a canone concordato - 0,60%</option>
+    <option value="0.40">Abitazione principale A/1, A/8, A/9 - 0,40%</option>
+    <option value="0">Fabbricato rurale strumentale D/10 - 0%</option>
+</select>
+
+<label class="block text-sm text-slate-600 mb-1">Quota di possesso (%)</label>
+<input type="number" id="ownership-share" value="100" min="0" max="100" step="1" class="w-full mb-3 px-4 py-2 border rounded-lg">
+
+<label class="block text-sm text-slate-600 mb-1">Mesi di possesso</label>
+<input type="number" id="ownership-months" value="12" min="1" max="12" step="1" class="w-full mb-3 px-4 py-2 border rounded-lg">
+
+
+            <div class="bg-indigo-50 p-6 rounded-xl mt-6">
+                <p class="text-slate-600 text-sm">Totale redditi mensili IRPEF:</p>
+                <p id="total-income-result" class="text-2xl font-black text-indigo-700 mb-4">€ 0,00</p>
+
+                <p class="text-slate-600 text-sm">Accantonamento IRPEF mensile:</p>
+                <p id="irpef-result" class="text-3xl font-black text-indigo-700 mb-4">€ 0,00</p>
+
+               <p class="text-slate-600 text-sm">IMU annua stimata:</p>
+<p id="imu-result" class="text-3xl font-black text-green-700 mb-4">€ 0,00</p>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+    <div class="bg-white rounded-lg p-4 border border-slate-200">
+        <p class="text-slate-600 text-sm">Prima rata IMU - Giugno:</p>
+        <p id="imu-first-installment-result" class="text-xl font-bold text-slate-800">€ 0,00</p>
+    </div>
+
+    <div class="bg-white rounded-lg p-4 border border-slate-200">
+        <p class="text-slate-600 text-sm">Seconda rata IMU - Dicembre:</p>
+        <p id="imu-second-installment-result" class="text-xl font-bold text-slate-800">€ 0,00</p>
+    </div>
+</div>
+
+<p class="text-slate-600 text-sm">Base imponibile IMU:</p>
+<p id="imu-taxable-base-result" class="text-xl font-bold text-slate-700">€ 0,00</p>
+            </div>
+
+            <p class="text-xs text-slate-500 mt-4">
+                IRPEF: lavoro autonomo, impresa, dipendente, pensione, fabbricati, terreni, capitali e altri redditi.
+                IMU: immobili diversi dall’abitazione principale ordinaria, aree fabbricabili e terreni.
+            </p>
+        </div>
+    </div>
+</section>
 
         <!-- Area Note -->
         <section class="mt-8">
@@ -133,20 +205,60 @@
 
     <script>
         // Data scadenze UK
-        const ukDeadlines = [
-            { id: 'uk1', title: 'Self Assessment Online Deadline', date: '2025-01-31', desc: 'Pagamento tasse e invio dichiarazione.' },
-            { id: 'uk2', title: 'Payment on Account (Second)', date: '2025-07-31', desc: 'Secondo acconto tasse per il Self Assessment.' },
-            { id: 'uk3', title: 'End of Tax Year', date: '2025-04-05', desc: 'Chiusura anno fiscale UK.' },
-            { id: 'uk4', title: 'Paper Return Deadline', date: '2024-10-31', desc: 'Scadenza per invio cartaceo (obsoleto per te).' }
-        ];
+const ukDeadlines = [
+    {
+        id: 'uk1',
+        title: 'Self Assessment Online Deadline',
+        date: '2026-01-31',
+        desc: 'Invio dichiarazione online e pagamento saldo Self Assessment.'
+    },
+    {
+        id: 'uk2',
+        title: 'Payment on Account - Seconda rata',
+        date: '2026-07-31',
+        desc: 'Secondo acconto Self Assessment, se dovuto.'
+    },
+    {
+        id: 'uk3',
+        title: 'End of UK Tax Year',
+        date: '2026-04-05',
+        desc: 'Chiusura anno fiscale UK 2025/2026.'
+    },
+    {
+        id: 'uk4',
+        title: 'Paper Return Deadline',
+        date: '2026-10-31',
+        desc: 'Scadenza dichiarazione cartacea Self Assessment.'
+    }
+];
 
-        // Data scadenze IT
-        const itDeadlines = [
-            { id: 'it1', title: 'Acconto IRPEF e IRAP', date: '2024-06-30', desc: 'Saldo anno precedente e primo acconto.' },
-            { id: 'it2', title: 'Acconto IMU', date: '2024-06-16', desc: 'Versamento della prima rata IMU.' },
-            { id: 'it3', title: 'Secondo Acconto IRPEF', date: '2024-11-30', desc: 'Versamento del secondo o unico acconto.' },
-            { id: 'it4', title: 'Saldo IMU', date: '2024-12-16', desc: 'Versamento del saldo IMU.' }
-        ];
+// Data scadenze IT
+const itDeadlines = [
+    {
+        id: 'it1',
+        title: 'Acconto IMU',
+        date: '2026-06-16',
+        desc: 'Prima rata IMU 2026, oppure pagamento in unica soluzione.'
+    },
+    {
+        id: 'it2',
+        title: 'Saldo IMU',
+        date: '2026-12-16',
+        desc: 'Seconda rata IMU 2026 a saldo/conguaglio.'
+    },
+    {
+        id: 'it3',
+        title: 'Modello 730/2026',
+        date: '2026-09-30',
+        desc: 'Scadenza presentazione modello 730/2026.'
+    },
+    {
+        id: 'it4',
+        title: 'Modello Redditi PF 2026',
+        date: '2026-11-02',
+        desc: 'Scadenza presentazione telematica del modello Redditi Persone Fisiche 2026.'
+    }
+];
 
         function renderDeadlines() {
             const ukContainer = document.getElementById('uk-deadlines');
@@ -155,6 +267,42 @@
             ukContainer.innerHTML = ukDeadlines.map(d => createDeadlineCard(d, 'uk')).join('');
             itContainer.innerHTML = itDeadlines.map(d => createDeadlineCard(d, 'it')).join('');
         }
+        function updateNextDeadlines() {
+    const today = new Date();
+
+    function getNextDeadline(deadlines) {
+        return deadlines
+            .map(d => ({
+                ...d,
+                dateObj: new Date(d.date)
+            }))
+            .filter(d => d.dateObj >= today)
+            .sort((a, b) => a.dateObj - b.dateObj)[0];
+    }
+
+    const nextUkDeadline = getNextDeadline(ukDeadlines);
+    const nextItDeadline = getNextDeadline(itDeadlines);
+
+if (nextUkDeadline) {
+    document.getElementById('next-uk').innerText =
+        nextUkDeadline.dateObj.toLocaleDateString('it-IT', {
+            day: 'numeric',
+            month: 'long'
+        });
+
+    document.getElementById('next-uk-title').innerText = nextUkDeadline.title;
+}
+
+if (nextItDeadline) {
+    document.getElementById('next-it').innerText =
+        nextItDeadline.dateObj.toLocaleDateString('it-IT', {
+            day: 'numeric',
+            month: 'long'
+        });
+
+    document.getElementById('next-it-title').innerText = nextItDeadline.title;
+}
+}
 
         function createDeadlineCard(data, type) {
             const dateObj = new Date(data.date);
@@ -181,26 +329,97 @@
             `;
         }
 
-        // Calcolatore Logica
-        const incomeInput = document.getElementById('income-input');
-        const taxPercent = document.getElementById('tax-percent');
-        const percentLabel = document.getElementById('percent-label');
-        const savingsResult = document.getElementById('savings-result');
+                // Calcolatore IRPEF + IMU
+        const freelanceIncome = document.getElementById('freelance-income');
+        const businessIncome = document.getElementById('business-income');
+        const employeeIncome = document.getElementById('employee-income');
+        const rentalIncome = document.getElementById('rental-income');
+        const otherIncome = document.getElementById('other-income');
 
-        function updateCalculator() {
-            const income = parseFloat(incomeInput.value) || 0;
-            const percent = parseInt(taxPercent.value);
-            percentLabel.innerText = percent + '%';
-            const total = (income * percent) / 100;
-            savingsResult.innerText = total.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' }).replace('€', '€/£ ');
-        }
+        const irpefPercent = document.getElementById('irpef-percent');
+        const irpefPercentLabel = document.getElementById('irpef-percent-label');
 
-        incomeInput.addEventListener('input', updateCalculator);
-        taxPercent.addEventListener('input', updateCalculator);
+    const catastalIncome = document.getElementById('catastal-income');
+const catastalCategory = document.getElementById('catastal-category');
+const imuRate = document.getElementById('imu-rate');
+const ownershipShare = document.getElementById('ownership-share');
+const ownershipMonths = document.getElementById('ownership-months');
+
+const totalIncomeResult = document.getElementById('total-income-result');
+const irpefResult = document.getElementById('irpef-result');
+const imuResult = document.getElementById('imu-result');
+const imuFirstInstallmentResult = document.getElementById('imu-first-installment-result');
+const imuSecondInstallmentResult = document.getElementById('imu-second-installment-result');
+const imuTaxableBaseResult = document.getElementById('imu-taxable-base-result');
+
+function euro(value) {
+    return value.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+}
+
+function updateTaxCalculator() {
+    const totalIncome =
+        (parseFloat(freelanceIncome.value) || 0) +
+        (parseFloat(businessIncome.value) || 0) +
+        (parseFloat(employeeIncome.value) || 0) +
+        (parseFloat(rentalIncome.value) || 0) +
+        (parseFloat(otherIncome.value) || 0);
+
+    const percent = parseInt(irpefPercent.value);
+    const irpefSaving = (totalIncome * percent) / 100;
+
+const renditaCatastale = parseFloat(catastalIncome.value) || 0;
+const coefficienteCatastale = parseFloat(catastalCategory.value) || 160;
+const aliquotaImu = parseFloat(imuRate.value) || 0;
+const quotaPossesso = parseFloat(ownershipShare.value) || 100;
+const mesiPossesso = parseFloat(ownershipMonths.value) || 12;
+
+const selectedImuOption = imuRate.options[imuRate.selectedIndex];
+const isImuExempt = selectedImuOption.dataset.exempt === 'true';
+
+const renditaRivalutata = renditaCatastale * 1.05;
+const baseImponibileImu = renditaRivalutata * coefficienteCatastale;
+
+let imuAnnual = 0;
+
+if (!isImuExempt) {
+    imuAnnual =
+        baseImponibileImu *
+        (aliquotaImu / 100) *
+        (quotaPossesso / 100) *
+        (mesiPossesso / 12);
+}
+
+    irpefPercentLabel.innerText = percent + '%';
+    totalIncomeResult.innerText = euro(totalIncome);
+    irpefResult.innerText = euro(irpefSaving);
+        const imuFirstInstallment = imuAnnual / 2;
+    const imuSecondInstallment = imuAnnual / 2;
+
+    imuResult.innerText = euro(imuAnnual);
+    imuFirstInstallmentResult.innerText = euro(imuFirstInstallment);
+    imuSecondInstallmentResult.innerText = euro(imuSecondInstallment);
+    imuTaxableBaseResult.innerText = euro(baseImponibileImu);
+}
+
+[
+    freelanceIncome,
+    businessIncome,
+    employeeIncome,
+    rentalIncome,
+    otherIncome,
+    irpefPercent,
+    catastalIncome,
+    catastalCategory,
+    imuRate,
+    ownershipShare,
+    ownershipMonths
+].forEach(el => el.addEventListener('input', updateTaxCalculator));
 
         // Init
         window.onload = () => {
-            renderDeadlines();
+    renderDeadlines();
+    updateNextDeadlines();
+    updateTaxCalculator();
             
             const now = new Date();
             document.getElementById('current-date').innerHTML = `
